@@ -13,8 +13,10 @@
 if (NOT LIBFTD2XX_FOUND)
 
 	if(NOT WIN32)
-		include(FindPkgConfig)
-		pkg_check_modules(LIBFTD2XX_PKG libftd2xx)
+		find_package(PkgConfig QUIET)
+		if(PKG_CONFIG_FOUND)
+			pkg_check_modules(LIBFTD2XX_PKG QUIET libftd2xx)
+		endif()
 	endif(NOT WIN32)
 
 	find_path(LIBFTD2XX_INCLUDE_DIR
@@ -41,7 +43,8 @@ if (NOT LIBFTD2XX_FOUND)
 
 	# handle the QUIETLY AND REQUIRED arguments AND set LIBFTD2XX_FOUND to TRUE if
 	# all listed variables are TRUE
-	find_package_handle_standard_args(LIBFTD2XX DEFAULT_MSG LIBFTD2XX_LIBRARIES LIBFTD2XX_INCLUDE_DIR)
+	find_package_handle_standard_args(libFTD2XX
+		REQUIRED_VARS LIBFTD2XX_LIBRARIES LIBFTD2XX_INCLUDE_DIR)
 
 	#mark_as_advanced(LIBFTD2XX_INCLUDE_DIR LIBFTD2XX_LIBRARIES)
 

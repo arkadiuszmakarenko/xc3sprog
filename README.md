@@ -16,6 +16,21 @@ cmake ..
 make
 sudo make install
 ```
+
+The GPIO cables need libgpiod 2.x. The build enables them by default on
+Linux; pass `-DUSE_GPIOD=OFF` to `cmake` to build without them.
+
+### macOS
+
+The GPIO cables are Linux-only, so a macOS build supports only the USB
+cables (FTDI, FX2, XPC):
+
+```
+brew install cmake pkg-config libusb-compat libftdi
+mkdir build && cd build
+cmake ..
+make
+```
 ## Connecting GPIO 
 cable type : gpiod_creator
 

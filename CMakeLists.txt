@@ -18,7 +18,7 @@ endif()
 
 option(USE_FTD2XX "Use FTDI libFTD2XX instead of free libftdi" ON)
 
-find_package(libftdi)
+find_package(libftdi REQUIRED)
 include_directories(${LIBFTDI_INCLUDE_DIR})
 
 if(USE_FTD2XX)
@@ -96,7 +96,7 @@ set (CONDITIONAL_LIBS)
 if("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
    set (CONDITIONAL_FILES ${CONDITIONAL_FILES} "libusb_dyn.c")
 else("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
-   find_package(libusb)
+   find_package(libusb REQUIRED)
    include_directories(${LIBUSB_INCLUDE_DIR})
    set(CONDITIONAL_LIBS ${CONDITIONAL_LIBS} ${LIBUSB_LIBRARIES})
 endif("${CMAKE_SYSTEM_NAME}" STREQUAL "Windows")
@@ -130,7 +130,26 @@ ADD_CUSTOM_COMMAND(OUTPUT cables.h
 
 INCLUDE_DIRECTORIES(BEFORE ${CMAKE_CURRENT_BINARY_DIR})
 
-add_library(xc3sproglib  STATIC iogpiomatrixcreator.cpp iogpiomatrixvoice.cpp iogpiodpi.cpp ioftdi.cpp 
+# The Raspberry Pi GPIO cables (gpiod_creator, gpiod_voice) need libgpiod 2.x,
+# which exists only on Linux.
+if("${CMAKE_SYSTEM_NAME}" STREQUAL "Linux")
+  set(USE_GPIOD_DEFAULT ON)
+else()
+  set(USE_GPIOD_DEFAULT OFF)
+endif()
+option(USE_GPIOD "Build the libgpiod (Raspberry Pi GPIO) cable backend" ${USE_GPIOD_DEFAULT})
+
+set(GPIO_LIBS)
+if(USE_GPIOD)
+  find_package(PkgConfig REQUIRED)
+  pkg_check_modules(GPIOD REQUIRED IMPORTED_TARGET libgpiod>=2.0)
+  set(CONDITIONAL_FILES ${CONDITIONAL_FILES}
+      iogpiomatrixcreator.cpp iogpiomatrixvoice.cpp iogpiodpi.cpp)
+  set(GPIO_LIBS PkgConfig::GPIOD)
+  add_definitions(-DUSE_GPIOD)
+endif()
+
+add_library(xc3sproglib  STATIC ioftdi.cpp
                         iofx2.cpp devicedb.cpp jtag.cpp jedecfile.cpp bitfile.cpp 
 			iobase.cpp  progalgxc95x.cpp utilities.cpp
 			progalgxcf.cpp progalgxcfp.cpp progalgxc3s.cpp
@@ -139,8 +158,6 @@ add_library(xc3sproglib  STATIC iogpiomatrixcreator.cpp iogpiomatrixvoice.cpp io
                         cabledb.cpp pdioverjtag.cpp xmega_pdi_nvm.cpp
                         ${CONDITIONAL_FILES} devices.h cables.h)
 
-
-set(GPIO_LIBS ${GPIO_LIBS} gpiod)
 
 add_executable(xc2c_warp xc2c_warp.cpp)
 target_link_libraries(xc2c_warp xc3sproglib ${CONDITIONAL_LIBS} ${GPIO_LIBS})

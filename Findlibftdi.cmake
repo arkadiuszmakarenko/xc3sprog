@@ -16,11 +16,13 @@
 if (NOT LIBFTDI_FOUND)
 
     if(NOT WIN32)
-        include(FindPkgConfig)
-        pkg_check_modules(LIBFTDI_PKG QUIET libftdi)
-        if(NOT LIBFTDI_PKG_FOUND)
-            pkg_check_modules(LIBFTDI_PKG QUIET libftdi1)
-        endif(NOT LIBFTDI_PKG_FOUND)
+        find_package(PkgConfig QUIET)
+        if(PKG_CONFIG_FOUND)
+            pkg_check_modules(LIBFTDI_PKG QUIET libftdi)
+            if(NOT LIBFTDI_PKG_FOUND)
+                pkg_check_modules(LIBFTDI_PKG QUIET libftdi1)
+            endif()
+        endif()
     endif(NOT WIN32)
 
     find_path(LIBFTDI_INCLUDE_DIR
@@ -59,16 +61,8 @@ if (NOT LIBFTDI_FOUND)
 
     # handle the QUIETLY AND REQUIRED arguments AND set LIBFTDI_FOUND to TRUE if
     # all listed variables are TRUE
-    find_package_handle_standard_args(LIBFTDI DEFAULT_MSG LIBFTDI_LIBRARIES LIBFTDI_INCLUDE_DIR)
-
-    if(USE_STATIC_FTDI)
-        add_library(libftdi STATIC IMPORTED)
-    else(USE_STATIC_FTDI)
-        add_library(libftdi SHARED IMPORTED)
-    endif(USE_STATIC_FTDI)
-
-    set_target_properties(libftdi PROPERTIES IMPORTED_LOCATION ${LIBFTDI_LIBRARIES})
-    set(${LIBFTDI_LIBRARIES} libftdi)
+    find_package_handle_standard_args(libftdi
+        REQUIRED_VARS LIBFTDI_LIBRARIES LIBFTDI_INCLUDE_DIR)
 
     #mark_as_advanced(LIBFTDI_INCLUDE_DIR LIBFTDI_LIBRARIES)
 

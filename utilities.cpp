@@ -11,8 +11,10 @@
 #include "iofx2.h"
 #include "ioftdi.h"
 #include "ioxpc.h"
+#ifdef USE_GPIOD
 #include "iogpiomatrixcreator.h"
 #include "iogpiomatrixvoice.h"
+#endif
 #include "utilities.h"
 
 extern char *optarg;
@@ -86,17 +88,21 @@ int  getIO( std::auto_ptr<IOBase> *io, struct cable_t * cable, char const *dev,
       io->get()->setVerbose(verbose);
       res = io->get()->Init(cable, serial, use_freq);
   }
-  else if(cable->cabletype == CABLE_GPIOD_CREATOR)
+  else if(cable->cabletype == CABLE_GPIOD_CREATOR ||
+          cable->cabletype == CABLE_GPIOD_VOICE)
   {
-      io->reset(new IOGPIOMatrixCreator());
+#ifdef USE_GPIOD
+      if (cable->cabletype == CABLE_GPIOD_CREATOR)
+          io->reset(new IOGPIOMatrixCreator());
+      else
+          io->reset(new IOGPIOMatrixVoice());
       io->get()->setVerbose(verbose);
       res = io->get()->Init(cable, serial, use_freq);
-  }
-    else if(cable->cabletype == CABLE_GPIOD_VOICE)
-  {
-      io->reset(new IOGPIOMatrixVoice());
-      io->get()->setVerbose(verbose);
-      res = io->get()->Init(cable, serial, use_freq);
+#else
+      fprintf(stderr, "Cable \"%s\" needs libgpiod; this build has no "
+              "GPIO support (configure with -DUSE_GPIOD=ON).\n",
+              getCableName(cable->cabletype));
+#endif
   }
   else
   {
