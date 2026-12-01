@@ -17,8 +17,10 @@
 if (NOT LIBUSB_FOUND)
 
     if(NOT WIN32)
-        include(FindPkgConfig)
-        pkg_check_modules(LIBUSB_PKG libusb)
+        find_package(PkgConfig QUIET)
+        if(PKG_CONFIG_FOUND)
+            pkg_check_modules(LIBUSB_PKG QUIET libusb)
+        endif()
     endif(NOT WIN32)
 
     find_path(LIBUSB_INCLUDE_DIR
@@ -53,16 +55,8 @@ if (NOT LIBUSB_FOUND)
 
     # handle the QUIETLY AND REQUIRED arguments AND set LIBUSB_FOUND to TRUE if
     # all listed variables are TRUE
-    find_package_handle_standard_args(LIBUSB DEFAULT_MSG LIBUSB_LIBRARIES LIBUSB_INCLUDE_DIR)
-
-    if(USE_STATIC_USB)
-        add_library(libusb STATIC IMPORTED)
-    else(USE_STATIC_USB)
-        add_library(libusb SHARED IMPORTED)
-    endif(USE_STATIC_USB)
-
-    set_target_properties(libusb PROPERTIES IMPORTED_LOCATION ${LIBUSB_LIBRARIES})
-    set(${LIBUSB_LIBRARIES} libusb)
+    find_package_handle_standard_args(libusb
+        REQUIRED_VARS LIBUSB_LIBRARIES LIBUSB_INCLUDE_DIR)
 
     #mark_as_advanced(LIBUSB_INCLUDE_DIR LIBUSB_LIBRARIES)
 
